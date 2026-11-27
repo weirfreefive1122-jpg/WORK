@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ระบบบันทึกรายการงานและการจ่ายเงิน</title>
+<style>
+:root{--bg:#06150e;--panel:#0b1d13;--panel2:#102719;--line:#315b31;--green:#5df323;--green2:#20bd35;--gold:#f5d34e;--text:#f4f7ed;--muted:#a9b8a3;--cyan:#54d9f2}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;color:var(--text);font-family:system-ui,"Noto Sans Thai",sans-serif;background:radial-gradient(ellipse at 70% 0%,#1a3d20 0,transparent 42%),linear-gradient(135deg,#020a06,#08190d 60%,#06130b);min-height:100vh}
+button,input,select,textarea{font:inherit}button{cursor:pointer}
+.app{display:grid;grid-template-columns:220px minmax(0,1fr);min-height:100vh}
+.sidebar{position:sticky;top:0;height:100vh;padding:18px 12px;background:linear-gradient(180deg,rgba(3,19,11,.98),rgba(6,30,17,.96));border-right:1px solid #31552a;display:flex;flex-direction:column;z-index:5}
+.brand{height:190px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;border-bottom:1px solid #31552a;margin-bottom:17px}
+.brand svg{width:118px;height:112px;filter:drop-shadow(0 0 12px #b38b21)}
+.brand strong{font-size:14px;color:#ffe78c;letter-spacing:.04em;margin-top:4px}
+.nav{display:grid;gap:7px}.nav a{display:flex;gap:12px;align-items:center;text-decoration:none;color:#e3ebdf;padding:12px 13px;border-radius:12px;font-weight:650;font-size:14px;border:1px solid transparent}.nav a span{font-size:19px;width:23px;text-align:center}.nav a.active,.nav a:hover{background:linear-gradient(90deg,#138c18,#07561b);border-color:#61e83b;box-shadow:0 0 16px #39d12b55;color:white}
+.side-quote{margin-top:auto;color:#e9dfb4;font-style:italic;font-size:13px;line-height:1.7;text-align:center;padding:15px 6px;background:linear-gradient(transparent,#1d3d1b88);border-radius:12px}
+main{min-width:0;padding:20px 22px 30px;max-width:1600px;width:100%;margin:auto}
+.hero{min-height:180px;display:grid;grid-template-columns:1fr 300px;gap:20px;align-items:center;padding:15px 22px 22px;position:relative;overflow:hidden;border-bottom:1px solid #b99b3a;border-radius:18px;background:linear-gradient(100deg,#071b0eeb,#102e16cc 62%,#07190de8),radial-gradient(ellipse at 80% 10%,#8da94b 0,transparent 35%);box-shadow:inset 0 0 35px #020902}
+.hero:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(165deg,transparent 0 70px,#d8c04a0b 71px 73px);pointer-events:none}
+.hero-copy{position:relative;z-index:1}.eyebrow{color:#f4d65e;font-weight:800;letter-spacing:.13em;font-size:11px;margin-bottom:8px}
+h1{font-size:clamp(27px,3.3vw,43px);line-height:1.25;margin:0;color:#ffe37a;text-shadow:0 3px 14px #d8a80055;font-weight:900}h1 span{color:#f8d04a} .hero p{margin:8px 0 0;color:#d9e7cf;font-size:14px}.hero-quote{justify-self:end;position:relative;z-index:1;text-align:center;color:#f6f0d9;font-size:18px;font-style:italic;line-height:1.7}.hero-quote b{color:#ffda39;border-bottom:2px solid #d8b22b;padding-bottom:5px}
+.tap-art{position:absolute;right:15px;top:0;width:300px;height:100%;opacity:.25;pointer-events:none}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px;margin:16px 0 18px}
+.stat{display:flex;align-items:center;gap:15px;min-height:112px;padding:16px 20px;border-radius:19px;background:linear-gradient(135deg,#0c2116,#07130d);border:1px solid #315b31;box-shadow:0 8px 24px #0008,inset 0 0 20px #4b9a2510;position:relative;overflow:hidden}
+.stat:after{content:"";position:absolute;width:100px;height:100px;right:-40px;top:-40px;border-radius:50%;background:#6cff2a12}
+.stat-icon{width:62px;height:62px;display:grid;place-items:center;border:2px solid #52f02e;border-radius:17px;color:#72ff46;font-size:36px;text-shadow:0 0 12px #4bff26;box-shadow:0 0 16px #4dff2333;flex-shrink:0}
+.stat:nth-child(3) .stat-icon{border-color:#f3c52f;color:#ffda42;text-shadow:0 0 12px #f4b900}
+.stat label{display:block;color:#dce7d7;font-size:13px;font-weight:700}.stat b{display:block;font-size:29px;line-height:1.2;margin-top:2px;color:white}.stat small{color:#6df342;font-size:13px;font-weight:800}.stat:nth-child(3) small{color:#ffce30}
+.areas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:16px}
+.area-card{min-height:225px;overflow:hidden;border-radius:20px;border:1px solid #4baf36;box-shadow:0 8px 25px #0009;position:relative;background:linear-gradient(180deg,#173b20,#06170d)}
+.area-card:nth-child(2){border-color:#4ebce7}.area-card:nth-child(3){border-color:#c875da}
+.area-bg{height:85px;position:absolute;inset:0 0 auto;background:linear-gradient(180deg,#164b2b88,#0b2a18dd),radial-gradient(ellipse at 20% 20%,#b5dc73,#25653a 42%,#0c2919 75%)}
+.area-card:nth-child(2) .area-bg{background:linear-gradient(180deg,#27678a77,#0b2a18dd),radial-gradient(ellipse at 75% 20%,#a6c5d0,#266d50 50%,#0c2919)}
+.area-card:nth-child(3) .area-bg{background:linear-gradient(180deg,#80538a77,#0b2a18dd),radial-gradient(ellipse at 75% 20%,#d8a6d7,#315b55 50%,#0c2919)}
+.area-head{height:85px;display:flex;align-items:center;gap:12px;padding:14px 20px;position:relative;z-index:1}.pin{font-size:30px;text-shadow:0 0 10px currentColor}.area-head h3{font-size:25px;margin:0;text-shadow:0 2px 8px #000}.area-actions{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;padding:13px 12px}
+.area-action{width:100%;min-width:0;cursor:pointer;min-height:100px;border:1px solid #42644e;border-radius:13px;background:linear-gradient(145deg,#101d1b,#080e0e);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:5px;color:#f2f6ed;font-size:13px;font-weight:750;line-height:1.35}.area-action .ico{font-size:25px}.area-action:hover,.area-action:focus-visible{border-color:#77ee3e;box-shadow:0 0 16px #4bff3070;transform:translateY(-2px);outline:none}.area-action:active{transform:scale(.97)}
+.box{border:1px solid #568c34;border-radius:20px;padding:15px;background:linear-gradient(135deg,#091a10f2,#07140df5);box-shadow:0 9px 28px #0009;margin-bottom:16px}
+.box-head{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:12px}.box h2{margin:0;font-size:21px;color:#f5f6eb;display:flex;align-items:center;gap:9px}.box h2 span{color:#f5d63c;font-size:24px}
+.tabs{display:flex;gap:7px;align-items:center;flex-wrap:wrap}.tabs button,.actions button{border:1px solid #49664a;border-radius:30px;padding:8px 15px;background:#111d17;color:#e6eee1;font-weight:700;font-size:12px}.tabs button.active,.tabs button:hover{background:#66df11;color:#071506;border-color:#a6ff37;box-shadow:0 0 13px #72ff1d55}
+.date-filter{max-width:190px;background:#101c16;color:#e9f1e4;border:1px solid #49664a;border-radius:30px;padding:8px 12px}
+.scroll{overflow:auto;border-radius:12px;border:1px solid #2c4c2d}table{width:100%;border-collapse:collapse;min-width:780px}th,td{text-align:left;padding:10px 11px;border-bottom:1px solid #29412d;font-size:13px;white-space:nowrap}th{background:linear-gradient(90deg,#15521b,#0e3a18);color:#f1f5df;font-size:13px}tbody tr{background:#0b1710}tbody tr:nth-child(even){background:#0d1c13}tbody tr:hover{background:#18321d}.pill{display:inline-flex;align-items:center;gap:6px;font-weight:800}.pill.paid{color:#5df12f}.pill.unpaid{color:#ffca31}.detail{border:1px solid #276d78;background:#102a2b;color:#68e8f4;border-radius:20px;padding:6px 11px;font-size:12px;font-weight:750}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.actions button{padding:11px 17px;border-color:#6ae32c;color:#f3f8ec;background:linear-gradient(135deg,#102d18,#07140c);font-size:13px}.actions button:hover{box-shadow:0 0 14px #55e52c66}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field label{display:block;color:#c9d8c2;font-size:12px;margin-bottom:5px;font-weight:700}.field input,.field select,.field textarea,.filters select{width:100%;padding:10px 12px;border-radius:10px;border:1px solid #3b5b3e;background:#0c1b12;color:#f2f6ed}.field textarea{min-height:70px}.full{grid-column:1/-1}.primary{border:0;border-radius:10px;background:linear-gradient(135deg,#3cae12,#157a24);color:white;padding:12px 18px;font-weight:800}
+.filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-bottom:12px}.filters label{display:block;font-size:11px;color:#bdcdb7;margin-bottom:5px}.filters select{padding:8px}
+.hidden{display:none!important}.small{color:#8fa38d;font-size:11px;line-height:1.6}.empty{text-align:center;padding:18px;color:#93a18f}.danger{background:#64231e!important;border-color:#a74b40!important}
+@media(max-width:1000px){.app{grid-template-columns:185px 1fr}.areas{gap:9px}.area-head h3{font-size:20px}.area-actions{gap:5px;padding:9px}.area-action{font-size:11px}.hero{grid-template-columns:1fr 210px}}
+@media(max-width:720px){.app{display:block}.sidebar{position:relative;height:auto;padding:8px 10px;border-right:0;border-bottom:1px solid #31552a}.brand{height:auto;flex-direction:row;justify-content:flex-start;gap:9px;margin:0 0 8px;padding:0 5px 8px}.brand svg{width:43px;height:43px}.brand strong{font-size:12px}.nav{display:flex;overflow:auto;gap:5px}.nav a{white-space:nowrap;padding:8px 10px;font-size:12px}.nav a span{font-size:15px;width:auto}.side-quote{display:none}main{padding:12px 10px}.hero{grid-template-columns:1fr;min-height:150px;padding:17px}.hero-quote{display:none}.hero h1{font-size:28px}.hero p{font-size:12px}.stats{gap:7px}.stat{padding:10px;gap:8px;min-height:88px}.stat-icon{width:38px;height:38px;font-size:23px;border-radius:11px}.stat label{font-size:10px}.stat b{font-size:20px}.stat small{font-size:10px}.areas{grid-template-columns:1fr}.area-card{min-height:185px}.area-head{height:68px}.area-bg{height:68px}.area-head h3{font-size:22px}.area-actions{grid-template-columns:repeat(4,1fr)}.area-action{min-height:80px}.box{padding:12px}.box h2{font-size:17px}.filters{grid-template-columns:repeat(2,minmax(0,1fr))}.form-grid{grid-template-columns:1fr}.full{grid-column:auto}.box-head{align-items:flex-start}.tabs{width:100%}.tabs button{flex:1;padding:8px 9px}.date-filter{max-width:100%;width:100%}}
+@media(max-width:390px){.stats{grid-template-columns:1fr}.stat{min-height:65px}.area-actions{grid-template-columns:repeat(2,1fr)}}
+
+.modal{position:fixed;inset:0;z-index:20;background:#000b;display:grid;place-items:center;padding:18px}.modal.hidden{display:none!important}.modal-card{width:min(520px,100%);border:1px solid #6bdc35;border-radius:18px;background:linear-gradient(145deg,#102819,#06120b);box-shadow:0 18px 60px #000c;padding:18px}.modal-head{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid #355737;padding-bottom:12px}.modal-head h2{margin:0;color:#ffe17a;font-size:19px}.modal-close{border:1px solid #58704f;border-radius:9px;background:#14251a;color:#fff;padding:8px 11px}.detail-content{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:15px 0}.detail-item{background:#0a1b10;border:1px solid #294a2b;border-radius:10px;padding:10px}.detail-item small{display:block;color:#9eb49a;font-size:11px}.detail-item b{display:block;color:#f2f6e9;margin-top:3px;overflow-wrap:anywhere}.modal-actions{display:flex;gap:9px;flex-wrap:wrap}.modal-actions button{flex:1}.secondary-btn{background:#1a2b20}
+@media(max-width:480px){.detail-content{grid-template-columns:1fr 1fr}.modal-card{padding:13px}}
+
+.records-tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.add-record-btn{border:1px solid #8cf34b;border-radius:24px;padding:9px 16px;background:linear-gradient(135deg,#5bd817,#16852a);color:#071506;font-weight:850;box-shadow:0 0 13px #55e52c44}.add-record-btn:hover{filter:brightness(1.12);box-shadow:0 0 18px #55e52c77}.entry-panel{border:1px solid #5b963b;background:linear-gradient(135deg,#102519,#09170e);border-radius:15px;padding:15px;margin:5px 0 15px}.entry-panel.hidden{display:none!important}.entry-title{font-size:16px;color:#f5dc68;font-weight:850;margin-bottom:12px}.entry-panel .form-grid{margin:0}.entry-panel .primary{width:100%;min-height:48px;font-size:16px;font-weight:800}
+@media(max-width:720px){.records-tools{width:100%}.records-tools .tabs{width:100%}.records-tools .add-record-btn{width:100%}}
+
+.monthly-controls{display:flex;align-items:center;gap:8px;color:#d9e7cf;font-size:13px;font-weight:700}.monthly-controls select{min-width:110px}
+.monthly-legend{display:flex;gap:18px;flex-wrap:wrap;color:#d9e7cf;font-size:12px;margin:5px 0 12px}.monthly-legend span{display:flex;align-items:center;gap:7px}.monthly-legend i{width:11px;height:11px;border-radius:3px;display:inline-block}.legend-paid{background:#62e83c}.legend-unpaid{background:#e5b832}
+.monthly-visuals{display:grid;grid-template-columns:minmax(0,2fr) minmax(210px,1fr);gap:12px;align-items:stretch}.revenue-donut-card{border:1px solid #294b2d;border-radius:12px;background:#09170f;padding:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}.revenue-donut{width:156px;height:156px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#62e83c 0deg,#62e83c 0deg,#e5b832 0deg 360deg);position:relative}.revenue-donut:before{content:"";position:absolute;inset:17px;border-radius:50%;background:#09170f}.revenue-donut-center{position:relative;z-index:1;text-align:center}.revenue-donut-center b{display:block;color:#f5dc68;font-size:24px}.revenue-donut-center small{color:#a9b8a3;font-size:11px}.revenue-donut-legend{width:100%;display:grid;gap:7px;font-size:12px;color:#d9e7cf}.revenue-donut-legend span{display:flex;justify-content:space-between;gap:8px}.revenue-donut-legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}.revenue-paid-dot{background:#62e83c}.revenue-unpaid-dot{background:#e5b832}.monthly-chart{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:8px;align-items:end;min-height:210px;padding:14px 8px 4px;border:1px solid #294b2d;border-radius:12px;background:repeating-linear-gradient(to top,transparent 0,transparent 49px,#ffffff0c 50px)}
+.month-col{min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:end;height:190px;gap:7px}.month-bars{height:155px;width:min(34px,80%);display:flex;flex-direction:column;justify-content:end;overflow:hidden;border-radius:6px 6px 2px 2px;background:#ffffff08}.month-segment{width:100%;min-height:0}.month-segment.paid-seg{background:linear-gradient(180deg,#7dff50,#279b26)}.month-segment.unpaid-seg{background:linear-gradient(180deg,#ffe16b,#b78619)}.month-label{font-size:10px;color:#c8d8c1;white-space:nowrap}.month-count{font-size:10px;color:#f5df83;font-weight:800;min-height:13px}
+.monthly-totals{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-top:13px}.month-total{padding:11px;border:1px solid #315b31;border-radius:11px;background:#0c1d12}.month-total small{display:block;color:#a9b8a3;font-size:11px}.month-total b{display:block;color:#f5dc68;font-size:17px;margin-top:3px;overflow-wrap:anywhere}
+@media(max-width:720px){.monthly-visuals{grid-template-columns:1fr}.revenue-donut{width:140px;height:140px}.monthly-chart{gap:3px;padding-left:4px;padding-right:4px}.month-col{height:175px}.month-bars{height:140px;width:75%}.month-label{font-size:9px}.monthly-totals{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+ <div class="brand">
+  <svg viewBox="0 0 120 115" aria-hidden="true"><defs><linearGradient id="g" x2="0" y2="1"><stop stop-color="#fff0a0"/><stop offset="1" stop-color="#b17b13"/></linearGradient></defs><path d="M60 12 65 2 71 14 84 8 82 22 98 23 87 34 99 45 82 47 85 63 69 56 60 70 51 56 35 63 38 47 21 45 33 34 22 23 38 22 36 8 49 14 55 2Z" fill="url(#g)" stroke="#ffe98b" stroke-width="2"/><path d="M60 35v63M60 54 37 39M60 55 83 37M60 69 35 62M60 70 86 61" stroke="#f6d65d" stroke-width="5" stroke-linecap="round"/><g fill="#d7a92b" stroke="#ffe78a" stroke-width="1"><circle cx="40" cy="32" r="12"/><circle cx="58" cy="27" r="15"/><circle cx="79" cy="31" r="13"/><circle cx="29" cy="47" r="11"/><circle cx="91" cy="47" r="12"/><circle cx="42" cy="54" r="13"/><circle cx="75" cy="55" r="14"/></g><path d="M35 99h50M43 105h34" stroke="#e8c04b" stroke-width="4" stroke-linecap="round"/></svg>
+  <strong>ระบบบันทึกงานสวนยาง</strong>
+ </div>
+ <nav class="nav">
+  <a class="active" href="#dashboard"><span>⌂</span>หน้าหลัก</a>
+  <a href="#records"><span>☷</span>รายการทั้งหมด</a>
+  <a href="#monthly-summary"><span>▥</span>สรุปประจำเดือน</a>
+  <a href="#records"><span>⚙</span>เพิ่มรายการ</a>
+  <a href="#backup"><span>▤</span>สำรองข้อมูล</a>
+ </nav>
+ <div class="side-quote">“ทำงานอย่างมีระบบ<br>ชีวิตก็ดีขึ้นได้เสมอ”</div>
+</aside>
+<main id="dashboard">
+<header class="hero">
+ <div class="hero-copy"><div class="eyebrow">✦ FIELD WORK • PAYMENT TRACKER</div><h1>ระบบบันทึกรายการงาน<br><span>และการจ่ายเงิน</span></h1><p>จัดการงานง่าย ติดตามได้ทุกเมื่อ</p></div>
+ <div class="hero-quote">“วางแผนให้ดี<br>งานไม่พลาด <b>เงินไม่หาย</b>”</div>
+ <svg class="tap-art" viewBox="0 0 300 190" aria-hidden="true"><path d="M205 -10Q160 80 220 205" stroke="#9b7040" stroke-width="40" fill="none"/><path d="M185 10Q150 85 202 195" stroke="#d4ae68" stroke-width="4" fill="none"/><path d="M177 90 237 100" stroke="#ddd" stroke-width="4"/><path d="M210 95v38" stroke="#ddd" stroke-width="3"/><path d="M175 132q35 22 70 0l-9 34q-26 13-52 0Z" fill="#111" stroke="#aaa" stroke-width="3"/><path d="M208 105q-8 12 0 20" stroke="#fff" stroke-width="2" fill="none"/></svg>
+</header>
+<section class="stats" id="summary">
+ <div class="stat"><div class="stat-icon">▤</div><div><label>รายการทั้งหมด</label><b id="total">0 รายการ</b></div></div>
+ <div class="stat"><div class="stat-icon">✓</div><div><label>จ่ายแล้ว</label><b id="paid">0 รายการ</b><small id="paidpct">(0%)</small></div></div>
+ <div class="stat"><div class="stat-icon">◷</div><div><label>ยังไม่ได้จ่าย</label><b id="unpaid">0 รายการ</b><small id="unpaidpct">(0%)</small></div></div>
+</section>
+
+<section class="box monthly-box" id="monthly-summary">
+ <div class="box-head"><h2><span>▥</span> สรุปประจำเดือน</h2><div class="monthly-controls"><label for="summaryYear">ปี พ.ศ.</label><select id="summaryYear" class="date-filter"></select></div></div>
+ <div class="monthly-legend"><span><i class="legend-paid"></i> รายได้ที่ได้รับแล้ว</span><span><i class="legend-unpaid"></i> รายได้ที่รอรับ</span></div>
+ <div class="monthly-visuals"><div id="monthlyChart" class="monthly-chart" role="img" aria-label="กราฟรายได้รายเดือน แยกยอดรับแล้วและรอรับ"></div><div class="revenue-donut-card"><strong>สัดส่วนรายได้</strong><div id="revenueDonut" class="revenue-donut"><div class="revenue-donut-center"><b id="revenuePct">0%</b><small>ได้รับแล้ว</small></div></div><div id="revenueLegend" class="revenue-donut-legend"></div></div></div>
+ <div id="monthlyTotals" class="monthly-totals"></div>
+ <p class="small">กราฟแท่งแสดงจำนวนเงินรายเดือน โดยแยกยอดที่ได้รับแล้วกับยอดที่รอรับ วงแหวนแสดงเปอร์เซ็นต์จากยอดเงินรวมของปีที่เลือก</p>
+</section>
+
+<section class="areas">
+ <article class="area-card"><div class="area-bg"></div><div class="area-head"><span class="pin" style="color:#77ff18">📍</span><h3>1. กตช.</h3></div><div class="area-actions"><button type="button" class="area-action" data-area="กตช." data-kind="หยอดน้ำส้ม"><span class="ico">💧</span>หยอด<br>น้ำส้ม</button><button type="button" class="area-action" data-area="กตช." data-kind="เก็บยาง"><span class="ico">🌳</span>เก็บ<br>ยาง</button><button type="button" class="area-action" data-area="กตช." data-workers="คนเดียว"><span class="ico">👤</span>คนเดียว</button><button type="button" class="area-action" data-area="กตช." data-workers="2 คน"><span class="ico">👥</span>2 คน+</button></div></article>
+ <article class="area-card"><div class="area-bg"></div><div class="area-head"><span class="pin" style="color:#7bdcff">📍</span><h3>2. ห้วยก๋องแก๋ง</h3></div><div class="area-actions"><button type="button" class="area-action" data-area="ห้วยก๋องแก๋ง" data-kind="หยอดน้ำส้ม"><span class="ico">💧</span>หยอด<br>น้ำส้ม</button><button type="button" class="area-action" data-area="ห้วยก๋องแก๋ง" data-kind="เก็บยาง"><span class="ico">🌳</span>เก็บ<br>ยาง</button><button type="button" class="area-action" data-area="ห้วยก๋องแก๋ง" data-workers="คนเดียว"><span class="ico">👤</span>คนเดียว</button><button type="button" class="area-action" data-area="ห้วยก๋องแก๋ง" data-workers="2 คน"><span class="ico">👥</span>2 คน+</button></div></article>
+ <article class="area-card"><div class="area-bg"></div><div class="area-head"><span class="pin" style="color:#f19aff">📍</span><h3>3. เกี๋ยงใต้</h3></div><div class="area-actions"><button type="button" class="area-action" data-area="เกี๋ยงใต้" data-kind="หยอดน้ำส้ม"><span class="ico">💧</span>หยอด<br>น้ำส้ม</button><button type="button" class="area-action" data-area="เกี๋ยงใต้" data-kind="เก็บยาง"><span class="ico">🌳</span>เก็บ<br>ยาง</button><button type="button" class="area-action" data-area="เกี๋ยงใต้" data-workers="คนเดียว"><span class="ico">👤</span>คนเดียว</button><button type="button" class="area-action" data-area="เกี๋ยงใต้" data-workers="2 คน"><span class="ico">👥</span>2 คน+</button></div></article>
+</section>
+<section class="box" id="records">
+ <div class="box-head"><h2><span>▦</span> รายการล่าสุด</h2><div class="records-tools"><button type="button" id="showEntry" class="add-record-btn">＋ เพิ่มรายการ</button><div class="tabs"><button class="active" data-status="">ทั้งหมด</button><button data-status="paid">จ่ายแล้ว</button><button data-status="unpaid">ยังไม่ได้จ่าย</button><input id="datefilter" class="date-filter" type="date" aria-label="เลือกวันที่"></div></div></div>
+
+ <div class="filters"><div><label>กรองพื้นที่</label><select id="fa"><option value="">ทุกพื้นที่</option><option>กตช.</option><option>ห้วยก๋องแก๋ง</option><option>เกี๋ยงใต้</option></select></div><div><label>กรองสถานะ</label><select id="fs"><option value="">ทุกสถานะ</option><option value="paid">จ่ายแล้ว</option><option value="unpaid">ยังไม่ได้จ่าย</option></select></div><div><label>กรองงานที่ทำ</label><select id="fk"><option value="">ทุกงาน</option><option>หยอดน้ำส้ม</option><option>เก็บยาง</option></select></div><div><label>กรองจำนวนคน</label><select id="fw"><option value="">ทุกแบบ</option><option>คนเดียว</option><option>2 คน</option></select></div></div>
+ <div id="entryPanel" class="entry-panel hidden"><div class="entry-title">✚ บันทึกรายการใหม่</div><form id="f" class="form-grid">
+  <div class="field"><label>พื้นที่</label><select id="area"><option>กตช.</option><option>ห้วยก๋องแก๋ง</option><option>เกี๋ยงใต้</option></select></div>
+  <div class="field"><label>งานที่ทำ</label><select id="kind"><option>หยอดน้ำส้ม</option><option>เก็บยาง</option></select></div>
+  <div class="field"><label>จำนวนคนทำงาน</label><select id="workers"><option>คนเดียว</option><option>2 คน</option></select></div>
+  <div class="field"><label>วันที่ทำงาน</label><input id="work" type="date" required></div>
+  <div class="field"><label>สถานะการจ่าย</label><select id="status"><option value="unpaid">ยังไม่ได้จ่าย</option><option value="paid">จ่ายแล้ว</option></select></div>
+  <div class="field"><label>วันที่จ่ายเงิน</label><input id="paydate" type="date"></div>
+  <div class="field"><label>จำนวนเงิน (บาท) ไม่บังคับ</label><input id="amount" type="number" min="0" step=".01" placeholder="เช่น 500"></div>
+  <div class="field full"><label>หมายเหตุ</label><textarea id="note" placeholder="รายละเอียดเพิ่มเติม"></textarea></div>
+  <div class="full"><button class="primary" type="submit">✓ บันทึกข้อมูล</button></div>
+ </form><p class="small">กรอกข้อมูลแล้วกดบันทึก รายการจะปรากฏในตารางด้านล่างทันที</p></div>
+ <div id="lists"></div>
+ <div class="actions" id="backup"><button id="export">⬇ ดาวน์โหลดข้อมูล (JSON)</button><button id="import">☁ อัปโหลดข้อมูล</button><input id="file" type="file" accept=".json,application/json" hidden></div>
+ <p class="small">แนะนำให้สำรองไฟล์ JSON เป็นระยะ เผื่อเปลี่ยนเครื่องหรือล้างข้อมูลเบราว์เซอร์</p>
+</section>
+</main></div>
+<div id="detailModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+ <div class="modal-card">
+  <div class="modal-head"><h2 id="detailTitle">รายละเอียดรายการ</h2><button type="button" class="modal-close" onclick="closeDetail()">✕</button></div>
+  <div id="detailContent" class="detail-content"></div>
+  <div class="modal-actions"><button type="button" class="primary" id="detailToggle">เปลี่ยนสถานะการจ่าย</button><button type="button" class="modal-close secondary-btn" onclick="closeDetail()">ปิด</button></div>
+ </div>
+</div>
+<script>
+const areas=['กตช.','ห้วยก๋องแก๋ง','เกี๋ยงใต้'],key='field_payment_tracker_v1';let data=[];try{data=JSON.parse(localStorage.getItem(key)||'[]');if(!Array.isArray(data))data=[]}catch(e){data=[]}
+const $=x=>document.getElementById(x),today=new Date().toISOString().slice(0,10);$('work').value=today;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const date=s=>s?s.split('-').reverse().join('/'):'—';let tabStatus='';
+function renderMonthly(){
+ const yearSelect=$('summaryYear');
+ const years=[...new Set([new Date().getFullYear(),...data.map(x=>Number((x.work||'').slice(0,4))).filter(y=>Number.isFinite(y)&&y>0)])].sort((a,b)=>b-a);
+ const previous=yearSelect.value;
+ yearSelect.innerHTML=years.map(y=>`<option value="${y}">${y+543}</option>`).join('');
+ yearSelect.value=years.includes(Number(previous))?previous:String(years[0]||new Date().getFullYear());
+ const year=Number(yearSelect.value),months=Array.from({length:12},(_,i)=>({month:i,paid:0,unpaid:0,total:0,amount:0,paidAmount:0}));
+ data.forEach(x=>{if(!x.work||Number(x.work.slice(0,4))!==year)return;const m=Number(x.work.slice(5,7))-1;if(m<0||m>11)return;const v=months[m];v.total++;if(x.status==='paid')v.paid++;else v.unpaid++;const amount=Number(x.amount)||0;v.amount+=amount;if(x.status==='paid')v.paidAmount+=amount;});
+ const max=Math.max(1,...months.map(x=>x.amount));
+ const labels=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+ const money=n=>n.toLocaleString('th-TH',{maximumFractionDigits:2});
+ $('monthlyChart').innerHTML=months.map((m,i)=>{const paidH=m.paidAmount/max*145,unpaidAmount=m.amount-m.paidAmount,unpaidH=unpaidAmount/max*145;return `<div class="month-col"><div class="month-count">${m.amount?money(m.amount):''}</div><div class="month-bars" title="${labels[i]} ${year+543}: รวม ${money(m.amount)} บาท · ได้รับแล้ว ${money(m.paidAmount)} บาท · รอรับ ${money(unpaidAmount)} บาท"><div class="month-segment unpaid-seg" style="height:${unpaidH}px"></div><div class="month-segment paid-seg" style="height:${paidH}px"></div></div><div class="month-label">${labels[i]}</div></div>`}).join('');
+ const totals=months.reduce((a,m)=>({count:a.count+m.total,paid:a.paid+m.paid,unpaid:a.unpaid+m.unpaid,amount:a.amount+m.amount,paidAmount:a.paidAmount+m.paidAmount}),{count:0,paid:0,unpaid:0,amount:0,paidAmount:0});
+ const unpaidAmount=Math.max(0,totals.amount-totals.paidAmount),pct=totals.amount?totals.paidAmount/totals.amount*100:0;
+ $('revenueDonut').style.background=`conic-gradient(#62e83c 0% ${pct}%,#e5b832 ${pct}% 100%)`;
+ $('revenuePct').textContent=pct.toFixed(1)+'%';
+ $('revenueLegend').innerHTML=`<span><span><i class="revenue-paid-dot"></i>ได้รับแล้ว</span><b>${money(totals.paidAmount)} ฿</b></span><span><span><i class="revenue-unpaid-dot"></i>รอรับ</span><b>${money(unpaidAmount)} ฿</b></span>`;
+ $('monthlyTotals').innerHTML=`<div class="month-total"><small>รายได้รวม</small><b>${money(totals.amount)} บาท</b></div><div class="month-total"><small>ได้รับแล้ว</small><b>${money(totals.paidAmount)} บาท</b></div><div class="month-total"><small>รอรับ</small><b>${money(unpaidAmount)} บาท</b></div><div class="month-total"><small>รายการทั้งหมด</small><b>${totals.count.toLocaleString('th-TH')} รายการ</b></div>`;
+}
+function render(){
+ let paid=data.filter(x=>x.status==='paid').length,total=data.length,unpaid=total-paid;
+ $('total').textContent=total+' รายการ';$('paid').textContent=paid+' รายการ';$('unpaid').textContent=unpaid+' รายการ';
+ $('paidpct').textContent='('+ (total?(paid/total*100).toFixed(1):'0.0') +'%)';$('unpaidpct').textContent='('+ (total?(unpaid/total*100).toFixed(1):'0.0') +'%)';
+ renderMonthly();
+ let a=$('fa').value,s=$('fs').value||tabStatus,k=$('fk').value,w=$('fw').value,m=$('datefilter').value;
+ let filtered=data.filter(x=>(!a||x.area===a)&&(!s||x.status===s)&&(!k||x.kind===k)&&(!w||(x.workers||'')===w)&&(!m||(x.work||'')===m)).sort((x,y)=>(y.work||'').localeCompare(x.work||''));
+ let rows=filtered.slice(0,30);
+ $('lists').innerHTML=rows.length?`<div class="scroll"><table><thead><tr><th>ลำดับ</th><th>พื้นที่</th><th>งานที่ทำ</th><th>จำนวนคน</th><th>สถานะ</th><th>วันที่ทำงาน</th><th>วันที่จ่ายเงิน</th><th>จัดการ</th></tr></thead><tbody>${rows.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x.area)}</td><td>${esc(x.kind)}</td><td>${esc(x.workers||'—')}</td><td><span class="pill ${x.status}">${x.status==='paid'?'✓ จ่ายแล้ว':'◷ ยังไม่ได้จ่าย'}</span></td><td>${date(x.work)}</td><td>${date(x.paydate)}</td><td><button class="detail" onclick="showDetail('${x.id}')">ดูรายละเอียด</button> <button class="detail danger" onclick="del('${x.id}')">ลบ</button></td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">ยังไม่มีรายการที่ตรงกับตัวกรอง</div>';
+}
+function save(){localStorage.setItem(key,JSON.stringify(data));render()}
+$('f').onsubmit=e=>{
+ e.preventDefault();
+ if(!$('work').value){$('work').focus();return}
+ let st=$('status').value;
+ data.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2),area:$('area').value,kind:$('kind').value,workers:$('workers').value,work:$('work').value,status:st,paydate:st==='paid'?($('paydate').value||today):'',amount:$('amount').value,note:$('note').value.trim()});
+ // ล้างตัวกรองเพื่อให้รายการที่เพิ่งบันทึกแสดงในรายการล่าสุดแน่นอน
+ ['fa','fs','fk','fw','datefilter'].forEach(id=>$(id).value='');
+ tabStatus='';
+ document.querySelectorAll('[data-status]').forEach(x=>x.classList.toggle('active',x.dataset.status===''));
+ save();
+ $('f').reset();
+ $('work').value=today;
+ $('entryPanel').classList.add('hidden');
+ $('showEntry').textContent='＋ เพิ่มรายการ';
+ render();
+ $('records').scrollIntoView({behavior:'smooth',block:'start'});
+};
+window.toggle=id=>{let x=data.find(x=>x.id===id);if(x){x.status=x.status==='paid'?'unpaid':'paid';x.paydate=x.status==='paid'?today:'';save()}};
+window.del=id=>{if(confirm('ต้องการลบรายการนี้ใช่ไหม?')){data=data.filter(x=>x.id!==id);save()}};
+['fa','fs','fk','fw','datefilter'].forEach(id=>$(id).onchange=render);
+$('summaryYear').onchange=renderMonthly;
+document.querySelectorAll('[data-status]').forEach(b=>b.onclick=()=>{tabStatus=b.dataset.status;document.querySelectorAll('[data-status]').forEach(x=>x.classList.toggle('active',x===b));$('fs').value='';render()});
+$('export').onclick=()=>{let a=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.href=u;a.download='field-payment-backup.json';a.click();URL.revokeObjectURL(u)};
+$('import').onclick=()=>$('file').click();$('file').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let d=JSON.parse(await f.text());if(!Array.isArray(d)||!d.every(x=>x.area&&x.kind&&x.work&&['paid','unpaid'].includes(x.status)))throw 0;if(confirm('นำเข้าข้อมูลแทนข้อมูลเดิมหรือไม่?')){data=d;save();alert('นำเข้าข้อมูลแล้ว')}}catch(_){alert('ไฟล์ไม่ถูกต้อง')}e.target.value=''};
+document.querySelectorAll('.nav a').forEach(a=>a.addEventListener('click',()=>{document.querySelectorAll('.nav a').forEach(x=>x.classList.remove('active'));a.classList.add('active')}));
+$('showEntry').onclick=()=>{
+ const panel=$('entryPanel');
+ const opening=panel.classList.contains('hidden');
+ panel.classList.toggle('hidden');
+ $('showEntry').textContent=opening?'− ปิดแบบฟอร์ม':'＋ เพิ่มรายการ';
+ if(opening){setTimeout(()=>panel.scrollIntoView({behavior:'smooth',block:'start'}),60);}
+};
+document.querySelectorAll('.area-action').forEach(btn=>btn.addEventListener('click',()=>{
+ const area=btn.dataset.area||'';
+ const kind=btn.dataset.kind;
+ const workers=btn.dataset.workers;
+ // ตั้งค่าช่องในแบบฟอร์มทันที ไม่ใช่เปลี่ยนเฉพาะตัวกรองรายการ
+ if(area)$('area').value=area;
+ if(kind)$('kind').value=kind;
+ if(workers)$('workers').value=workers;
+ // คงพฤติกรรมตัวกรองเดิมของปุ่มพื้นที่/งาน/จำนวนคน
+ $('fa').value=area;
+ if(kind)$('fk').value=kind;
+ if(workers)$('fw').value=workers;
+ $('fs').value='';tabStatus='';
+ document.querySelectorAll('[data-status]').forEach(x=>x.classList.toggle('active',x.dataset.status===''));
+ render();
+ // เปิดแบบฟอร์มให้เห็นค่าที่เลือกและพร้อมกรอกข้อมูลต่อได้ทันที
+ $('entryPanel').classList.remove('hidden');
+ $('showEntry').textContent='− ปิดแบบฟอร์ม';
+ setTimeout(()=>$('entryPanel').scrollIntoView({behavior:'smooth',block:'start'}),60);
+}));
+let activeDetailId=null;
+window.showDetail=id=>{
+ const x=data.find(v=>v.id===id);if(!x)return;activeDetailId=id;
+ const fields=[['พื้นที่',x.area],['งานที่ทำ',x.kind],['จำนวนคน',x.workers||'—'],['วันที่ทำงาน',date(x.work)],['สถานะ',x.status==='paid'?'จ่ายแล้ว':'ยังไม่ได้จ่าย'],['วันที่จ่ายเงิน',date(x.paydate)],['จำนวนเงิน',x.amount?Number(x.amount).toLocaleString('th-TH')+' บาท':'—'],['หมายเหตุ',x.note||'—']];
+ $('detailContent').innerHTML=fields.map(([k,v])=>`<div class="detail-item"><small>${esc(k)}</small><b>${esc(v)}</b></div>`).join('');
+ $('detailToggle').textContent=x.status==='paid'?'เปลี่ยนเป็นยังไม่ได้จ่าย':'ทำเครื่องหมายว่าจ่ายแล้ว';$('detailModal').classList.remove('hidden');
+};
+window.closeDetail=()=>{$('detailModal').classList.add('hidden');activeDetailId=null};
+$('detailToggle').onclick=()=>{if(activeDetailId){toggle(activeDetailId);showDetail(activeDetailId)}};
+$('detailModal').addEventListener('click',e=>{if(e.target===$('detailModal'))closeDetail()});
+render();
+</script>
+</body></html>
