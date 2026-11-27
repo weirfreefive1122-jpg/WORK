@@ -1,0 +1,94 @@
+<!doctype html><html lang="th"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>บันทึกรายการงาน</title>
+<style>
+:root{--forest:#073d32;--forest2:#0d5946;--leaf:#1c7958;--gold:#d9b45b;--cream:#f6f5ed;--ink:#18352c;--muted:#718078;--line:#e5e8dc;--white:#fff}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(180deg,#edf2e8 0,#f7f7f1 360px);color:var(--ink);font-family:system-ui,"Noto Sans Thai",sans-serif}
+header{position:relative;overflow:hidden;padding:30px 20px 34px;color:#fff;background:radial-gradient(circle at 85% 15%,rgba(218,183,99,.24),transparent 25%),linear-gradient(120deg,#052f28,#0c5944 58%,#174b37);border-bottom:4px solid var(--gold)}
+header:before,header:after{content:"";position:absolute;border:1px solid rgba(229,202,132,.22);border-radius:50%;pointer-events:none}
+header:before{width:260px;height:260px;right:-65px;top:-135px}
+header:after{width:190px;height:190px;right:55px;top:-110px}
+.hero{max-width:1050px;margin:auto;position:relative;z-index:1}
+.eyebrow{display:inline-flex;align-items:center;gap:7px;color:#f0d995;font-size:12px;font-weight:800;letter-spacing:.08em;margin-bottom:9px}
+h1{margin:0;font-size:clamp(23px,4vw,34px);line-height:1.35;letter-spacing:-.4px}
+header p{margin:8px 0 0;color:#dce9df;font-size:14px}
+.hero-tag{display:inline-block;margin-top:17px;padding:6px 11px;border:1px solid rgba(239,218,162,.4);border-radius:99px;color:#f5e6bd;font-size:12px;background:rgba(255,255,255,.07)}
+main{max-width:1050px;margin:0 auto;padding:20px 16px 36px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
+.stat,.box,.area{background:rgba(255,255,255,.96);border:1px solid var(--line);border-radius:17px;box-shadow:0 7px 22px rgba(31,65,48,.055)}
+.stat{padding:16px 18px;position:relative;overflow:hidden}
+.stat:after{content:"";position:absolute;width:55px;height:55px;border-radius:50%;right:-17px;top:-20px;background:#edf4e9}
+.stat .muted{display:block;color:var(--muted);font-size:12px;font-weight:650;position:relative;z-index:1}
+.stat b{display:block;font-size:29px;color:var(--forest);margin-top:3px;position:relative;z-index:1}
+.stat:nth-child(2) b{color:#218052}.stat:nth-child(3) b{color:#b27a20}
+.box{padding:19px;margin-bottom:16px}
+h2{font-size:18px;margin:0 0 15px;color:var(--forest);display:flex;align-items:center;gap:8px}
+h2:before{content:"";width:5px;height:20px;border-radius:5px;background:var(--gold)}
+form,.filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.filters{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:14px}
+label{display:block;margin-bottom:6px;color:#586b60;font-size:12px;font-weight:700}
+input,select,textarea,button{font:inherit;width:100%;padding:11px 12px;border:1px solid #d8dfd3;border-radius:10px;background:#fff;color:var(--ink);outline:none;transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus,textarea:focus{border-color:#4b9472;box-shadow:0 0 0 3px rgba(55,132,94,.12)}
+textarea{min-height:76px;resize:vertical}
+button{background:linear-gradient(135deg,#0b654b,#13805b);color:white;border:0;font-weight:750;cursor:pointer;box-shadow:0 3px 9px rgba(10,92,66,.14)}
+button:hover{filter:brightness(1.06)}
+.full{grid-column:1/-1}
+.actions{display:flex;gap:9px;margin-top:13px;flex-wrap:wrap}
+.actions button{width:auto}
+.secondary{background:#edf3e9;color:#24543d;border:1px solid #dce8d8;box-shadow:none}
+table{border-collapse:collapse;width:100%;min-width:720px}
+th,td{text-align:left;padding:10px 9px;border-bottom:1px solid #edf0e8;font-size:12px;vertical-align:middle}
+th{color:#637468;background:#f3f6ef;font-weight:750;white-space:nowrap}
+.area{padding:15px;margin-bottom:12px;box-shadow:none}
+.area h3{margin:0 0 11px;color:var(--forest);font-size:16px}
+.muted{color:var(--muted);font-size:12px}
+.scroll{overflow:auto;border:1px solid #edf0e8;border-radius:10px}
+.pill{display:inline-block;padding:5px 9px;border-radius:20px;font-size:11px;font-weight:800;white-space:nowrap}
+.paid{background:#e4f4e9;color:#167345}.unpaid{background:#fff2d9;color:#94600c}
+.empty{text-align:center;color:#839087;padding:18px}
+.danger{background:#fff0ed;color:#a33c2c;box-shadow:none;border:1px solid #f5d9d3;padding:7px 9px;width:auto;font-size:11px}
+td button.secondary{padding:7px 9px;width:auto;font-size:11px;white-space:nowrap}
+.small{font-size:11px;color:#839087;margin:12px 0 0;line-height:1.6}
+@media(max-width:680px){main{padding:13px 10px 28px}.stats{gap:7px}.stat{padding:12px 10px}.stat b{font-size:23px}.stat .muted{font-size:10px}.box{padding:14px}.filters{grid-template-columns:repeat(2,minmax(0,1fr))}form{grid-template-columns:1fr}.full{grid-column:auto}header{padding:25px 16px 28px}}
+@media(max-width:380px){.filters{grid-template-columns:1fr}.stats{grid-template-columns:1fr}.stat{display:flex;align-items:center;justify-content:space-between}.stat b{margin:0}}
+
+/* visual redesign: illustrated rubber-garden dashboard */
+header{padding:34px 20px 42px;background:radial-gradient(ellipse at 20% 0%,rgba(183,211,158,.17),transparent 38%),linear-gradient(120deg,#052c24,#0a4937 55%,#123f30);border-bottom:5px solid #d8b75f}
+header:before{width:420px;height:420px;right:-110px;top:-245px;border-color:rgba(225,201,139,.18)}
+header:after{width:310px;height:310px;right:40px;top:-220px;border-color:rgba(225,201,139,.14)}
+.hero{max-width:1100px;display:grid;grid-template-columns:1fr 1.05fr;align-items:center;gap:32px;min-height:255px}
+.hero-copy{position:relative;z-index:2}.eyebrow{font-size:11px;letter-spacing:.13em;color:#e8ce88;margin-bottom:13px}
+h1{font-size:clamp(30px,5vw,47px);line-height:1.22;letter-spacing:-1px;font-weight:850}h1 em{font-style:normal;color:#e8ca7a}
+header p{font-size:15px;line-height:1.8;color:#d5e5d8;margin-top:13px}.hero-tag{margin-top:19px;padding:8px 14px;border-color:rgba(232,206,136,.45);background:rgba(255,255,255,.08);font-size:12px}
+.hero-art{position:relative;max-width:500px;width:100%;justify-self:end;padding:8px;border:1px solid rgba(239,218,162,.28);border-radius:25px;background:rgba(255,255,255,.09);box-shadow:0 18px 40px rgba(0,0,0,.2);transform:rotate(1deg)}
+.hero-art svg{display:block;width:100%;border-radius:18px}.art-caption{position:absolute;left:22px;right:22px;bottom:19px;display:flex;align-items:center;gap:10px;padding:10px 13px;border:1px solid rgba(255,255,255,.35);border-radius:13px;background:rgba(4,44,32,.78);backdrop-filter:blur(8px);color:#fff}.art-caption>span{font-size:25px}.art-caption b,.art-caption small{display:block}.art-caption b{font-size:12px}.art-caption small{font-size:10px;color:#d8e6d9;margin-top:2px}
+main{max-width:1100px;padding-top:25px}.stats{gap:15px;margin-bottom:20px}.stat{padding:19px 21px;border-radius:18px;box-shadow:0 9px 26px rgba(22,64,42,.08)}.stat .muted{font-size:13px}.stat b{font-size:32px}.stat:after{width:85px;height:85px;right:-22px;top:-32px;background:#edf4e9}.box{padding:22px;border-radius:19px;box-shadow:0 10px 28px rgba(22,64,42,.06)}h2{font-size:19px;margin-bottom:18px}.area{border-radius:15px;background:#fbfcf8}
+@media(max-width:700px){header{padding:25px 15px 29px}.hero{grid-template-columns:1fr;gap:20px;min-height:0}.hero-art{max-width:460px;justify-self:center}.hero-copy{text-align:left}h1{font-size:34px}header p{font-size:13px}.hero-tag{margin-top:12px}.stats{gap:8px}.stat{padding:13px 11px}.stat b{font-size:24px}.stat .muted{font-size:10px}}
+</style><body><header><div class="hero"><div class="hero-copy"><div class="eyebrow">✦ FIELD WORK • PAYMENT TRACKER</div><h1>บันทึกงาน<br><em>สวนยางของเรา</em></h1><p>ดูแลงานทุกพื้นที่ ติดตามการจ่ายเงิน<br>และจัดการข้อมูลได้ง่ายในที่เดียว</p><span class="hero-tag">✧ ระบบจัดการงานสวนยาง</span></div><div class="hero-art" aria-hidden="true"><svg viewBox="0 0 440 260" role="img"><defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#b8d2a2"/><stop offset="1" stop-color="#477d54"/></linearGradient><linearGradient id="trunk" x2="1"><stop stop-color="#6c5133"/><stop offset=".5" stop-color="#b18a55"/><stop offset="1" stop-color="#59442f"/></linearGradient></defs><rect x="0" y="0" width="440" height="260" rx="22" fill="url(#sky)"/><circle cx="345" cy="48" r="26" fill="#f2d995" opacity=".9"/><path d="M0 170 Q100 110 210 170 T440 150 V260 H0Z" fill="#326a43"/><path d="M0 204 Q110 145 220 205 T440 180 V260 H0Z" fill="#174c37"/><g fill="#174e36"><circle cx="35" cy="83" r="46"/><circle cx="82" cy="68" r="53"/><circle cx="145" cy="87" r="43"/><circle cx="224" cy="68" r="56"/><circle cx="295" cy="86" r="48"/><circle cx="390" cy="82" r="55"/></g><g fill="#2d7549"><circle cx="58" cy="67" r="35"/><circle cx="117" cy="56" r="37"/><circle cx="201" cy="48" r="39"/><circle cx="274" cy="61" r="34"/><circle cx="366" cy="55" r="39"/></g><g stroke="url(#trunk)" stroke-width="10" stroke-linecap="round"><path d="M65 110V252 M125 105V252 M204 100V252 M280 111V252 M365 107V252"/></g><path d="M0 234 Q100 209 210 232 T440 220" stroke="#c6a45e" stroke-width="3" fill="none" opacity=".8"/><g fill="#e6d29a" opacity=".9"><circle cx="35" cy="220" r="3"/><circle cx="155" cy="238" r="3"/><circle cx="320" cy="225" r="3"/></g></svg><div class="art-caption"><span>🌱</span><div><b>ดูแลงานสวนอย่างเป็นระบบ</b><small>บันทึก • ติดตาม • ตรวจสอบ</small></div></div></div></div></header><main>
+<div class="stats"><div class="stat"><span class="muted">รายการทั้งหมด</span><b id="total">0</b></div><div class="stat"><span class="muted">จ่ายแล้ว</span><b id="paid">0</b></div><div class="stat"><span class="muted">ยังไม่ได้จ่าย</span><b id="unpaid">0</b></div></div>
+<section class="box"><h2>เพิ่มรายการใหม่</h2><form id="f">
+<div><label>พื้นที่</label><select id="area"><option>กตช.</option><option>ห้วยก๋องแก๋ง</option><option>เกี๋ยงใต้</option></select></div>
+<div><label>งานที่ทำ</label><select id="kind"><option>หยอดน้ำส้ม</option><option>เก็บยาง</option></select></div>
+<div><label>จำนวนคนทำงาน</label><select id="workers"><option>คนเดียว</option><option>2 คน</option></select></div>
+<div><label>วันที่ทำรายการ</label><input id="work" type="date" required></div>
+<div><label>สถานะการจ่าย</label><select id="status"><option value="unpaid">ยังไม่ได้จ่าย</option><option value="paid">จ่ายแล้ว</option></select></div>
+<div><label>วันที่จ่ายเงิน</label><input id="paydate" type="date"></div>
+<div><label>จำนวนเงิน (บาท) ไม่บังคับ</label><input id="amount" type="number" min="0" step=".01" placeholder="เช่น 500"></div>
+<div class="full"><label>หมายเหตุ</label><textarea id="note" placeholder="รายละเอียดเพิ่มเติม"></textarea></div>
+<div class="full"><button>+ บันทึกรายการ</button></div></form><p class="small">ข้อมูลบันทึกไว้ในเบราว์เซอร์เครื่องนี้โดยอัตโนมัติ</p></section>
+<section class="box"><h2>รายการบันทึก</h2><div class="filters"><div><label>กรองพื้นที่</label><select id="fa"><option value="">ทุกพื้นที่</option><option>กตช.</option><option>ห้วยก๋องแก๋ง</option><option>เกี๋ยงใต้</option></select></div><div><label>กรองสถานะ</label><select id="fs"><option value="">ทุกสถานะ</option><option value="paid">จ่ายแล้ว</option><option value="unpaid">ยังไม่ได้จ่าย</option></select></div><div><label>กรองงานที่ทำ</label><select id="fk"><option value="">ทุกงาน</option><option>หยอดน้ำส้ม</option><option>เก็บยาง</option></select></div>
+<div><label>กรองจำนวนคน</label><select id="fw"><option value="">ทุกแบบ</option><option>คนเดียว</option><option>2 คน</option></select></div></div><div id="lists"></div>
+<div class="actions"><button class="secondary" id="export">ดาวน์โหลดสำรอง JSON</button><button class="secondary" id="import">นำเข้า JSON</button><input id="file" type="file" accept=".json,application/json" hidden></div><p class="small">แนะนำให้สำรองไฟล์ JSON เป็นระยะ เผื่อเปลี่ยนเครื่องหรือล้างข้อมูลเบราว์เซอร์</p></section></main>
+<script>
+const areas=['กตช.','ห้วยก๋องแก๋ง','เกี๋ยงใต้'],key='field_payment_tracker_v1';let data=[];try{data=JSON.parse(localStorage.getItem(key)||'[]');if(!Array.isArray(data))data=[]}catch(e){data=[]}
+const $=x=>document.getElementById(x),today=new Date().toISOString().slice(0,10);$('work').value=today;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const date=s=>s?s.split('-').reverse().join('/'):'—';
+function render(){let paid=data.filter(x=>x.status==='paid').length;$('total').textContent=data.length;$('paid').textContent=paid;$('unpaid').textContent=data.length-paid;let a=$('fa').value,s=$('fs').value,k=$('fk').value,w=$('fw').value;$('lists').innerHTML=areas.filter(x=>!a||a===x).map(area=>{let rows=data.filter(x=>x.area===area&&(!s||x.status===s)&&(!k||x.kind===k)&&(!w||(x.workers||'')===w)).sort((x,y)=>y.work.localeCompare(x.work));return `<article class="area"><h3>${area} <span class="muted">(${rows.length} รายการ)</span></h3>${rows.length?`<div class="scroll"><table><thead><tr><th>งานที่ทำ</th><th>จำนวนคน</th><th>วันที่ทำ</th><th>สถานะ</th><th>วันที่จ่าย</th><th>จำนวนเงิน</th><th>หมายเหตุ</th><th>จัดการ</th></tr></thead><tbody>${rows.map(x=>`<tr><td>${esc(x.kind)}</td><td>${esc(x.workers||"—")}</td><td>${date(x.work)}</td><td><span class="pill ${x.status}">${x.status==='paid'?'จ่ายแล้ว':'ยังไม่ได้จ่าย'}</span></td><td>${date(x.paydate)}</td><td>${x.amount?Number(x.amount).toLocaleString('th-TH')+' บาท':'—'}</td><td>${esc(x.note)||'—'}</td><td><button class="secondary" onclick="toggle('${x.id}')">${x.status==='paid'?'เปลี่ยนเป็นยังไม่จ่าย':'ทำเครื่องหมายว่าจ่ายแล้ว'}</button> <button class="danger" onclick="del('${x.id}')">ลบ</button></td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">ยังไม่มีรายการ</div>'}</article>`}).join('')}
+function save(){localStorage.setItem(key,JSON.stringify(data));render()}
+$('f').onsubmit=e=>{e.preventDefault();let st=$('status').value;data.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2),area:$('area').value,kind:$('kind').value,workers:$('workers').value,work:$('work').value,status:st,paydate:st==='paid'?($('paydate').value||today):'',amount:$('amount').value,note:$('note').value.trim()});save();$('f').reset();$('work').value=today};
+window.toggle=id=>{let x=data.find(x=>x.id===id);if(x){x.status=x.status==='paid'?'unpaid':'paid';x.paydate=x.status==='paid'?today:'';save()}};
+window.del=id=>{if(confirm('ต้องการลบรายการนี้ใช่ไหม?')){data=data.filter(x=>x.id!==id);save()}};
+['fa','fs','fk','fw'].forEach(id=>$(id).onchange=render);
+$('export').onclick=()=>{let a=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.href=u;a.download='field-payment-backup.json';a.click();URL.revokeObjectURL(u)};
+$('import').onclick=()=>$('file').click();$('file').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let d=JSON.parse(await f.text());if(!Array.isArray(d)||!d.every(x=>x.area&&x.kind&&x.work&&['paid','unpaid'].includes(x.status)))throw 0;if(confirm('นำเข้าข้อมูลแทนข้อมูลเดิมหรือไม่?')){data=d;save();alert('นำเข้าข้อมูลแล้ว')}}catch(_){alert('ไฟล์ไม่ถูกต้อง')}e.target.value=''};render();
+</script></body></html>
